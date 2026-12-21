@@ -1,3 +1,4 @@
+import { initKit } from './kit.js';
 import { REGIONS, SAMPLE_MENU } from './data.js';
 import { createMap } from './map.js';
 
@@ -175,3 +176,6 @@ $('[data-copy]').addEventListener('click', async () => {
 });
 renderTrip();
 if (!reduced) gsap.from('.trip h2', { y: 60, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.trip', start: 'top 80%' } });
+
+/* peak kit: loader, curtain jumps, section wipes, cursor, magnetic, progress ring, F for full view */
+initKit({ lenis: () => lenis, topLabel: 'Rwanda' });
