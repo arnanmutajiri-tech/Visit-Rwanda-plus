@@ -1,6 +1,6 @@
 // Regions and well-known places. Facts kept to name, area and type; menus in the order drawer are samples.
 export const REGIONS = [
-  { id: 'kigali', name: 'Kigali', kicker: 'The capital', lat: -1.9441, lon: 30.0619, drive: 0, color: '#e2683c',
+  { id: 'kigali', photos: [{ src: 'kigali-convention', ar: 1.529, alt: "Kigali Convention Centre lit up at night" }, { src: 'kigali-night', ar: 1.47, alt: "Kigali City Tower and the hills at night" }, { src: 'kigali-street', ar: 1.511, alt: "A Kigali boulevard at night, with car light trails" }], name: 'Kigali', kicker: 'The capital', lat: -1.9441, lon: 30.0619, drive: 0, color: '#e2683c',
     line: 'Clean streets, steep hills and the best rooftop views in East Africa.',
     places: [
       { name: 'Kigali Serena Hotel', kind: 'Stay', area: 'Kiyovu', note: 'Classic five-star in the middle of town, with a big pool and gardens.', url: 'https://www.serenahotels.com/kigali' },
@@ -10,24 +10,24 @@ export const REGIONS = [
       { name: 'Kōzo Kigali', kind: 'Eat', area: 'Kigali', note: 'Asian fusion, sushi and teriyaki when you need a change.' },
       { name: 'Question Coffee', kind: 'Coffee', area: 'Gishushu', note: 'Rwandan coffee, roasted in town, with tasting sessions.' }
     ] },
-  { id: 'volcanoes', name: 'Volcanoes', kicker: 'Musanze, the north-west', lat: -1.43, lon: 29.59, drive: 150, color: '#3f7d4e',
+  { id: 'volcanoes', photos: [{ src: 'volcanoes-gorillas', ar: 1.778, alt: "A family of mountain gorillas in the forest" }, { src: 'volcanoes-lakes', ar: 1.9, alt: "A lake between steep green hills in the north" }], name: 'Volcanoes', kicker: 'Musanze, the north-west', lat: -1.43, lon: 29.59, drive: 150, color: '#3f7d4e',
     line: 'Five volcanoes, bamboo forest and mountain gorillas.',
     places: [
       { name: 'Bisate Lodge', kind: 'Stay', area: 'Kinigi', note: 'Forest villas on the side of an old volcano cone, facing Bisoke and Karisimbi.' },
       { name: "One&Only Gorilla's Nest", kind: 'Stay', area: 'Kinigi', note: 'Treehouse-style suites in a eucalyptus forest near the park gate.' },
       { name: 'Singita Kwitonda Lodge', kind: 'Stay', area: 'Kinigi', note: 'Suites on the park edge, with views of the volcano chain.' }
     ] },
-  { id: 'kivu', name: 'Lake Kivu', kicker: 'Rubavu, the west', lat: -1.70, lon: 29.26, drive: 210, color: '#2f6fa3',
+  { id: 'kivu', photos: [{ src: 'kivu-shore', ar: 1.551, alt: "Lake Kivu seen from the banana-covered hills" }, { src: 'kivu-canoe', ar: 1.553, alt: "A fisherman paddling a wooden canoe" }, { src: 'kivu-point', ar: 1.9, alt: "A green point running out into the lake" }], name: 'Lake Kivu', kicker: 'Rubavu, the west', lat: -1.70, lon: 29.26, drive: 210, color: '#2f6fa3',
     line: 'Sandy beaches, sunsets over the water and fishermen singing at night.',
     places: [
       { name: 'Lake Kivu Serena Hotel', kind: 'Stay', area: 'Rubavu', note: 'Right on the beach in Rubavu, with the lake at the end of the garden.', url: 'https://www.serenahotels.com/lakekivu' }
     ] },
-  { id: 'nyungwe', name: 'Nyungwe', kicker: 'The south-west forest', lat: -2.47, lon: 29.20, drive: 300, color: '#2c5e3a',
+  { id: 'nyungwe', photos: [{ src: 'nyungwe-falls', ar: 0.7, alt: "A waterfall in the rainforest" }, { src: 'nyungwe-hills', ar: 1.477, alt: "Terraced hills on the way to the forest" }], name: 'Nyungwe', kicker: 'The south-west forest', lat: -2.47, lon: 29.20, drive: 300, color: '#2c5e3a',
     line: 'One of Africa\'s oldest rainforests, with a canopy walk above the trees.',
     places: [
       { name: 'One&Only Nyungwe House', kind: 'Stay', area: 'Gisakura', note: 'Rooms set in a tea plantation on the edge of the forest.' }
     ] },
-  { id: 'akagera', name: 'Akagera', kicker: 'The eastern savannah', lat: -1.87, lon: 30.71, drive: 150, color: '#c98a2b',
+  { id: 'akagera', photos: [{ src: 'akagera-elephant', ar: 1.778, alt: "An elephant at the water's edge" }, { src: 'akagera-giraffe', ar: 1.778, alt: "A giraffe on the savannah" }, { src: 'akagera-herd', ar: 1.644, alt: "A herd of elephants drinking" }, { src: 'akagera-hippo', ar: 1.517, alt: "A hippo grazing with an egret on its back" }], name: 'Akagera', kicker: 'The eastern savannah', lat: -1.87, lon: 30.71, drive: 150, color: '#c98a2b',
     line: 'Lions, elephants and rhinos, all in one day from Kigali.',
     places: [
       { name: 'Magashi Camp', kind: 'Stay', area: 'Northern Akagera', note: 'Tented camp on the shore of Lake Rwanyakazinga.' },

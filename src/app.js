@@ -54,11 +54,51 @@ function showStep(i, instant) {
   region = REGIONS[i - 1]; filter = 'All'; $$('[data-tabs] button').forEach((x, k) => x.setAttribute('aria-pressed', k ? 'false' : 'true'));
   $('[data-r-kicker]').textContent = `${String(i).padStart(2, '0')} · ${region.kicker}`;
   $('[data-r-name]').textContent = region.name; $('[data-r-line]').textContent = region.line;
+  showPhotos(region);
   $('[data-r-drive]').textContent = region.drive ? `About ${hm(region.drive)} by road from Kigali` : 'You land here, at Kigali International Airport';
   renderPlaces();
   if (instant || reduced) gsap.set(panel, { autoAlpha: 1, x: 0 });
   else gsap.fromTo(panel, { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: .7, delay: .35, ease: 'power3.out' });
 }
+/* region photos: fade between them, auto-advance while the panel is open */
+const rImg = $('[data-r-img]'), rDots = $('[data-r-dots]'); let pIdx = 0, pTimer = 0;
+function setPhoto(r, i) {
+  pIdx = i; const ph = r.photos[i];
+  rImg.classList.add('out');
+  const next = new Image(); next.src = `img/${ph.src}-s.webp`;
+  const swap = () => { rImg.src = next.src; rImg.alt = ph.alt; rImg.classList.remove('out'); };
+  next.decode().then(swap, swap);
+  $$('button', rDots).forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+}
+function showPhotos(r) {
+  rDots.textContent = ''; clearInterval(pTimer);
+  r.photos.forEach((ph, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Photo ${i + 1}: ${ph.alt}`);
+    b.addEventListener('click', () => { clearInterval(pTimer); setPhoto(r, i); }); rDots.append(b);
+  });
+  setPhoto(r, 0);
+  if (!reduced && r.photos.length > 1) pTimer = setInterval(() => region === r && setPhoto(r, (pIdx + 1) % r.photos.length), 4200);
+}
+
+/* reel: every region photo in one horizontal strip, scrubbed by scroll on desktop */
+{
+  const track = $('[data-reel-track]');
+  REGIONS.forEach((r) => r.photos.forEach((ph) => {
+    const f = document.createElement('figure'); f.className = 'shot';
+    f.innerHTML = '<img loading="lazy" decoding="async"><figcaption><b></b><span></span></figcaption>';
+    const img = $('img', f); img.src = `img/${ph.src}${mobile ? '-s' : ''}.webp`; img.alt = ph.alt;
+    $('b', f).textContent = r.name; $('span', f).textContent = ph.alt;
+    f.style.setProperty('--ar', ph.ar);
+    track.append(f);
+  }));
+  if (!reduced && !mobile) {
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+    gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '[data-reel]', start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true } });
+    $$('.shot img', track).forEach((img) => gsap.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: 'none', scrollTrigger: { trigger: '[data-reel]', start: 'top top', end: 'bottom bottom', scrub: true } }));
+    gsap.from('.reel-head > *', { y: 50, autoAlpha: 0, stagger: .1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '[data-reel]', start: 'top 70%' } });
+  }
+}
+
 let cur = -1;
 ScrollTrigger.create({
   trigger: explore, start: 'top top', end: 'bottom bottom',
@@ -76,6 +116,8 @@ function openPlace(p, r) {
   place = p; placeRegion = r; cart.clear();
   $('[data-d-kicker]').textContent = `${p.kind} · ${p.area}, ${r.name}`;
   $('[data-d-name]').textContent = p.name; $('[data-d-note]').textContent = p.note;
+  const dp = $('[data-d-photo]'), ph = p.kind === 'Stay' ? r.photos[0] : { src: 'food', alt: 'Brochettes, isombe, grilled tilapia and fried plantains on a table' };
+  dp.src = `img/${ph.src}-s.webp`; dp.alt = ph.alt; dp.hidden = false;
   const link = $('[data-d-link]'); if (p.url) { link.hidden = false; link.href = p.url; } else link.hidden = true;
   $('[data-d-menu-title]').textContent = p.kind === 'Stay' ? 'Book extras before you arrive' : 'Order ahead';
   const ul = $('[data-d-menu]'); ul.textContent = '';
