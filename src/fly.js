@@ -170,7 +170,8 @@ function veil() {
   return { scene, U };
 }
 
-export function createFly(canvas, { mobile, pin }) {
+export function createFly(canvas, { mobile, pin, photos }) {
+  const photoImgs = photos ? [...photos.querySelectorAll('img')] : [];
   const pv = new THREE.Vector3();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.3 : 1.75));
@@ -180,10 +181,8 @@ export function createFly(canvas, { mobile, pin }) {
   const cam = new THREE.PerspectiveCamera(40, 1, .05, 400);
   const A = cloudScene(), V = veil();
   // the globe and the hills are built only when needed (or when the browser is idle), so the page opens fast
-  let B = null, C = null;
-  const needB = () => B || (B = globeScene(mobile)), needC = () => C || (C = hillsScene(mobile));
-  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-  setTimeout(() => idle(() => { needB(); idle(() => needC(), { timeout: 3000 }); }, { timeout: 3000 }), 1800);
+  const B = globeScene(mobile);
+  const needB = () => B;
   let p = 0, t = 0, running = false, raf = 0, last = 0;
 
   function resize() {
@@ -196,41 +195,37 @@ export function createFly(canvas, { mobile, pin }) {
 
   function draw() {
     renderer.clear();
-    // veil peaks at the two cuts
-    const cut1 = .24, cut2 = .6;
-    const cover = Math.max(ss(p, cut1 - .08, cut1) * (1 - ss(p, cut1, cut1 + .07)), ss(p, cut2 - .08, cut2) * (1 - ss(p, cut2, cut2 + .08)));
+    // 1 Earth from far away, turning to Africa and Rwanda  2 down through the clouds  3 real photos (HTML layer)
+    const cut1 = .42, cut2 = .68;
+    const cover = Math.max(ss(p, cut1 - .08, cut1) * (1 - ss(p, cut1, cut1 + .07)), ss(p, cut2 - .08, cut2));
     V.U.uCover.value = cover; V.U.uTime.value = t;
+    canvas.style.opacity = 1 - ss(p, cut2 + .01, cut2 + .07);
     if (p < cut1) {
-      if (pin) pin.style.opacity = 0;
-      A.U.uTime.value = t; A.U.uP.value = p / cut1;
-      renderer.render(A.scene, ortho);
-    } else if (p < cut2) {
-      const k = (p - cut1) / (cut2 - cut1); needB();
-      q.slerpQuaternions(B.qStart, B.qEnd, ss(k, 0, .7)); B.spin.quaternion.copy(q);
-      const zoom = ss(k, .45, 1);
+      const k = p / cut1;
+      q.slerpQuaternions(B.qStart, B.qEnd, ss(k, 0, .65)); B.spin.quaternion.copy(q);
       cam.fov = 40; cam.updateProjectionMatrix();
-      const dist = 3.6 - zoom * 2.25, ox = (mobile ? 0 : -.16) * dist, oy = (mobile ? -.13 : -.07) * dist;
+      const dist = 7.5 - ss(k, 0, 1) * 6.15, ox = (mobile ? 0 : -.16) * dist, oy = (mobile ? -.13 : -.07) * dist;
       cam.position.set(ox, oy, dist); cam.lookAt(ox, oy, 0);
       B.beacon.scale.setScalar(1 + (Math.sin(t * 3) * .5 + .5) * .5);
-      B.overlay.material.opacity = .3 + .7 * ss(k, .3, .75);
+      B.overlay.material.opacity = .3 + .7 * ss(k, .35, .75);
       renderer.render(B.scene, cam);
       if (pin) {
         pv.copy(B.rw).multiplyScalar(1.006).applyQuaternion(B.spin.quaternion).project(cam);
-        const on = ss(k, .55, .78) * (1 - ss(k, .93, 1));
-        pin.style.opacity = on; pin.style.transform = `translate(${(pv.x * .5 + .5) * canvas.clientWidth}px,${(-pv.y * .5 + .5) * canvas.clientHeight}px)`;
+        pin.style.opacity = ss(k, .62, .8) * (1 - ss(k, .92, 1));
+        pin.style.transform = `translate(${(pv.x * .5 + .5) * canvas.clientWidth}px,${(-pv.y * .5 + .5) * canvas.clientHeight}px)`;
       }
-    } else {
+    } else if (p < cut2 + .08) {
       if (pin) pin.style.opacity = 0;
-      const k = (p - cut2) / (1 - cut2); needC();
-      C.mistU.uTime.value = t;
-      const z = 40 - k * 70, y = 5.5 + ss(k, .65, 1) * 22;
-      cam.fov = 50; cam.updateProjectionMatrix();
-      cam.position.set(Math.sin(k * 3) * 3, y + Math.max(0, height(0, z) * .3), z);
-      cam.lookAt(Math.sin(k * 3 + .3) * 3, y - 2.5 - ss(k, .65, 1) * 22, z - 14 + ss(k, .65, 1) * 12);
-      C.motes.position.z = -k * 50;
-      renderer.render(C.scene, cam);
-    }
+      A.U.uTime.value = t; A.U.uP.value = Math.min(1, (p - cut1) / (cut2 - cut1));
+      renderer.render(A.scene, ortho);
+    } else if (pin) pin.style.opacity = 0;
     if (cover > .002) { renderer.clearDepth(); renderer.render(V.scene, ortho); }
+    if (photos) {
+      const k = ss(p, cut2, 1);
+      photos.style.opacity = ss(p, cut2 - .02, cut2 + .04);
+      if (photoImgs[0]) { photoImgs[0].style.transform = `scale(${1.25 - k * .2}) translateY(${(1 - k) * 2}%)`; photoImgs[0].style.opacity = 1 - ss(k, .45, .65); }
+      if (photoImgs[1]) { photoImgs[1].style.transform = `scale(${1.18 - ss(k, .45, 1) * .14})`; photoImgs[1].style.opacity = ss(k, .45, .65); }
+    }
   }
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt; draw();

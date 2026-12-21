@@ -155,6 +155,7 @@ h1 em,h2 em{font-style:italic;font-weight:400;color:var(--clay)}
 .fly[hidden]{display:none}
 .fly-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .fly-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fly-photos{position:absolute;inset:0;opacity:0}.fly-photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
 .fly-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,10,24,.5),rgba(14,10,24,.12) 45%,transparent 70%);pointer-events:none}
 .fly-copy,.fly-skip,.fly-cue{z-index:1}.fly-flash{z-index:2}
 .fly-copy{position:absolute;left:clamp(1.2rem,6vw,6rem);right:clamp(1.2rem,6vw,6rem);bottom:clamp(5rem,16vh,9rem);display:grid;color:#fff;pointer-events:none}

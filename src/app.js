@@ -28,9 +28,9 @@ const explore = $('[data-explore]');
   if (reduced) sec.hidden = true;
   else {
     let fly = null;
-    try { fly = createFly($('[data-fly-canvas]'), { mobile, pin: $('[data-fly-pin]') }); } catch (e) { console.warn(e); }
+    try { fly = createFly($('[data-fly-canvas]'), { mobile, pin: $('[data-fly-pin]'), photos: $('[data-fly-photos]') }); } catch (e) { console.warn(e); }
     const steps = $$('[data-fs]', sec), flash = $('[data-fly-flash]'), cue = $('.fly-cue', sec);
-    const RANGES = [[0, .2], [.27, .56], [.63, .86], [.88, 1.01]];
+    const RANGES = [[0, .38], [.46, .64], [.72, .87], [.89, 1.01]];
     const sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const upd = (p) => {
       fly && fly.setProgress(p);
