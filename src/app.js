@@ -1,9 +1,9 @@
 import { initKit, initFullView } from './kit.js';
 import { REGIONS, SAMPLE_MENU } from './data.js';
-import { createMap } from './map.js';
-import { createFly } from './fly.js';
+import { createMap } from './mapimg.js';
+import { createDepthView } from './depthview.js';
 import { createWeather } from './weather.js';
-import { createDome } from './dome.js';
+
 initFullView();
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -27,13 +27,17 @@ const explore = $('[data-explore]');
   const sec = $('[data-fly]');
   if (reduced) sec.hidden = true;
   else {
-    let fly = null;
-    try { fly = createFly($('[data-fly-canvas]'), { mobile, pin: $('[data-fly-pin]'), photos: $('[data-fly-photos]') }); } catch (e) { console.warn(e); }
+    // four HD photos with the depth push-in: space, Earth, down through the clouds, the volcanoes
+    let fly = null; const pin = $('[data-fly-pin]');
+    const hd = (n, focus, zoom, amount) => ({ src: `img/hd/${n}.webp`, srcM: `img/hd/${n}-m.webp`, depth: `img/hd/${n}-depth.png`, focus, zoom, amount });
+    try { fly = createDepthView($('.fly-stage', sec), { mobile, amount: 1.1, vignette: .3, layers: [hd('vr-space', [.39, .5], 2.2, .25), hd('vr-earth', [.568, .44], 2, .5), hd('vr-clouds', [.5, .45], 1.2), hd('vr-volcanoes', [.56, .62], .8)] }); } catch (e) { console.warn(e); }
     const steps = $$('[data-fs]', sec), flash = $('[data-fly-flash]'), cue = $('.fly-cue', sec);
-    const RANGES = [[0, .38], [.46, .64], [.72, .87], [.89, 1.01]];
+    const RANGES = [[0, .46], [.52, .72], [.78, .9], [.92, 1.01]];
     const sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const upd = (p) => {
-      fly && fly.setProgress(p);
+      fly && fly.setProgress(p, .32);
+      if (fly && pin) { const k = (p - .25) / .25, on = k > 0 && k < 1 ? sm(k, .3, .55) * (1 - sm(k, .62, .72)) : 0;
+        pin.style.opacity = on; if (on > 0) { const [x, y] = fly.project(.568, .44); pin.style.transform = `translate(${x}px,${y}px)`; } }
       steps.forEach((el, i) => { const [a, b] = RANGES[i]; const o = (i === 0 ? 1 : sm(p, a, a + .04)) * (b > 1 ? 1 : 1 - sm(p, b - .04, b));
         el.style.opacity = o; el.style.visibility = o > .01 ? 'visible' : 'hidden'; el.style.transform = `translateY(${(1 - o) * 24}px)`; });
       flash.style.opacity = sm(p, .95, 1); cue.style.opacity = 1 - sm(p, 0, .04);
@@ -216,7 +220,9 @@ if (!reduced) gsap.from('.trip h2', { y: 60, autoAlpha: 0, duration: 1.1, ease: 
 {
   const sec = $('[data-dome]');
   let dome = null, domeTried = false, domeP = 0;
-  const ensureDome = () => { if (domeTried) return; domeTried = true; try { dome = createDome($('[data-dome-canvas]'), { mobile }); dome.setProgress(domeP); } catch (e) { console.warn(e); } };
+  const ensureDome = () => { if (domeTried) return; domeTried = true; try { const cv = $('[data-dome-canvas]'); const host = cv.parentElement; cv.remove();
+    const v = createDepthView(host, { mobile, amount: 1, vignette: .35, className: 'dome-canvas', layers: [{ src: 'img/hd/vr-dome-night.webp', srcM: 'img/hd/vr-dome-night-m.webp', depth: 'img/hd/vr-dome-night-depth.png', focus: [.55, .55] }] });
+    dome = { setProgress: (q) => v.setImage(0, q * .85), start: () => v.start(), stop: () => v.stop() }; dome.setProgress(domeP); } catch (e) { console.warn(e); } };
   ScrollTrigger.create({ trigger: sec, start: 'top 250%', end: 'bottom top', onEnter: ensureDome, onEnterBack: ensureDome });
   const facts = $$('[data-facts] > div'), nums = $$('[data-count]');
   const sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
