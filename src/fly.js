@@ -64,7 +64,8 @@ function globeTexture(W, H) {
   geo.features.forEach((f) => {
     if (!AFRICA.has(+f.id)) return;
     g.beginPath(); polys(f).forEach((p) => p.forEach(ring));
-    g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1.1; g.stroke();
+    g.fillStyle = 'rgba(255,214,140,.14)'; g.fill();
+    g.strokeStyle = 'rgba(255,236,200,.55)'; g.lineWidth = 1.3; g.stroke();
   });
   g.beginPath(); borders.rw.forEach((p) => ring(p[0]));
   g.shadowColor = '#ffcf6a'; g.shadowBlur = 16; g.fillStyle = 'rgba(255,207,106,.85)'; g.fill();
@@ -83,14 +84,8 @@ function globeScene(mobile) {
     map: load('day', true), specularMap: load('spec'), normalMap: load('normal'), normalScale: new THREE.Vector2(.6, .6),
     specular: new THREE.Color('#1c2836'), shininess: 25, emissiveMap: load('lights', true), emissive: new THREE.Color('#ffcf8a'), emissiveIntensity: .35
   }));
-  const overlay = new THREE.Mesh(new THREE.SphereGeometry(1.003, 128, 96), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  const overlay = new THREE.Mesh(new THREE.SphereGeometry(1.003, 128, 96), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: .3 }));
   const spin = new THREE.Group(); spin.add(earth, overlay); scene.add(spin);
-  // thin blue atmosphere, like the real thing
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.025, 64, 48), new THREE.ShaderMaterial({
-    transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: 'varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'varying vec3 vN; void main(){ float i=pow(max(0.,.62-dot(vN,vec3(0,0,1.))),2.5); gl_FragColor=vec4(vec3(.35,.62,1.)*i*1.1,1.); }'
-  })));
   // stars
   const N = 2500, sp = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(30 + Math.random() * 20); sp.set([v.x, v.y, v.z], i * 3); }
@@ -102,14 +97,14 @@ function globeScene(mobile) {
   const lat = -1.95, lon = 29.9;
   const phi = (90 - lat) * D2R, th = (lon + 180) * D2R;
   const rw = new THREE.Vector3(-Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th));
-  const beacon = new THREE.Mesh(new THREE.RingGeometry(.012, .02, 48), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  const beacon = new THREE.Mesh(new THREE.CircleGeometry(.011, 32), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
   beacon.position.copy(rw).multiplyScalar(1.006); beacon.lookAt(rw.clone().multiplyScalar(2)); spin.add(beacon);
   // rotation that brings Rwanda to face the camera (+z)
   const face = new THREE.Quaternion().setFromUnitVectors(rw, new THREE.Vector3(0, 0, 1));
   const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), .12);
   const qEnd = tilt.clone().multiply(face);
   const qStart = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 1.25).multiply(qEnd);
-  return { scene, spin, beacon, qStart, qEnd };
+  return { scene, spin, beacon, overlay, rw, qStart, qEnd };
 }
 
 /* ---------- C: a thousand hills in morning mist ---------- */
@@ -175,14 +170,20 @@ function veil() {
   return { scene, U };
 }
 
-export function createFly(canvas, { mobile }) {
+export function createFly(canvas, { mobile, pin }) {
+  const pv = new THREE.Vector3();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.3 : 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.autoClear = false;
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const cam = new THREE.PerspectiveCamera(40, 1, .05, 400);
-  const A = cloudScene(), B = globeScene(mobile), C = hillsScene(mobile), V = veil();
+  const A = cloudScene(), V = veil();
+  // the globe and the hills are built only when needed (or when the browser is idle), so the page opens fast
+  let B = null, C = null;
+  const needB = () => B || (B = globeScene(mobile)), needC = () => C || (C = hillsScene(mobile));
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  setTimeout(() => idle(() => { needB(); idle(() => needC(), { timeout: 3000 }); }, { timeout: 3000 }), 1800);
   let p = 0, t = 0, running = false, raf = 0, last = 0;
 
   function resize() {
@@ -200,20 +201,27 @@ export function createFly(canvas, { mobile }) {
     const cover = Math.max(ss(p, cut1 - .08, cut1) * (1 - ss(p, cut1, cut1 + .07)), ss(p, cut2 - .08, cut2) * (1 - ss(p, cut2, cut2 + .08)));
     V.U.uCover.value = cover; V.U.uTime.value = t;
     if (p < cut1) {
+      if (pin) pin.style.opacity = 0;
       A.U.uTime.value = t; A.U.uP.value = p / cut1;
       renderer.render(A.scene, ortho);
     } else if (p < cut2) {
-      const k = (p - cut1) / (cut2 - cut1);
+      const k = (p - cut1) / (cut2 - cut1); needB();
       q.slerpQuaternions(B.qStart, B.qEnd, ss(k, 0, .7)); B.spin.quaternion.copy(q);
       const zoom = ss(k, .45, 1);
       cam.fov = 40; cam.updateProjectionMatrix();
       const dist = 3.6 - zoom * 2.25, ox = (mobile ? 0 : -.16) * dist, oy = (mobile ? -.13 : -.07) * dist;
       cam.position.set(ox, oy, dist); cam.lookAt(ox, oy, 0);
-      B.beacon.scale.setScalar(1 + (Math.sin(t * 3) * .5 + .5) * .8);
-      B.beacon.material.opacity = .9 - .5 * (Math.sin(t * 3) * .5 + .5);
+      B.beacon.scale.setScalar(1 + (Math.sin(t * 3) * .5 + .5) * .5);
+      B.overlay.material.opacity = .3 + .7 * ss(k, .3, .75);
       renderer.render(B.scene, cam);
+      if (pin) {
+        pv.copy(B.rw).multiplyScalar(1.006).applyQuaternion(B.spin.quaternion).project(cam);
+        const on = ss(k, .55, .78) * (1 - ss(k, .93, 1));
+        pin.style.opacity = on; pin.style.transform = `translate(${(pv.x * .5 + .5) * canvas.clientWidth}px,${(-pv.y * .5 + .5) * canvas.clientHeight}px)`;
+      }
     } else {
-      const k = (p - cut2) / (1 - cut2);
+      if (pin) pin.style.opacity = 0;
+      const k = (p - cut2) / (1 - cut2); needC();
       C.mistU.uTime.value = t;
       const z = 40 - k * 70, y = 5.5 + ss(k, .65, 1) * 22;
       cam.fov = 50; cam.updateProjectionMatrix();

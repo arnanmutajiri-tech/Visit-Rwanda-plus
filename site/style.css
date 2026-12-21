@@ -234,6 +234,12 @@ h1 em,h2 em{font-style:italic;font-weight:400;color:var(--clay)}
 @media (max-width:820px){.contact-in{grid-template-columns:1fr}.contact-links a{flex-direction:column;align-items:flex-start;gap:.2rem}}
 /* contact font */
 .contact-h{font-family:var(--serif)}
+.fly-pin{position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;will-change:transform}
+.fly-pin i{position:absolute;left:0;top:0;width:1px;height:70px;background:linear-gradient(#ffd58a,transparent);transform:translate(0,-70px) rotate(180deg);transform-origin:top}
+.fly-pin b,.fly-pin small{position:absolute;left:14px;white-space:nowrap;color:#fff}
+.fly-pin b{top:-92px;font-family:var(--serif,serif);font-size:1.5rem;letter-spacing:.02em}
+.fly-pin small{top:-62px;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#ffd58a}
+
 /* ===== peak kit (shared) ===== */
 .kit-loading body{overflow:hidden}
 .kit-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none}

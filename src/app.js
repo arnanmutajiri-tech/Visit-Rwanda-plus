@@ -27,7 +27,7 @@ const explore = $('[data-explore]');
   if (reduced) sec.hidden = true;
   else {
     let fly = null;
-    try { fly = createFly($('[data-fly-canvas]'), { mobile }); } catch (e) { console.warn(e); }
+    try { fly = createFly($('[data-fly-canvas]'), { mobile, pin: $('[data-fly-pin]') }); } catch (e) { console.warn(e); }
     const steps = $$('[data-fs]', sec), flash = $('[data-fly-flash]'), cue = $('.fly-cue', sec);
     const RANGES = [[0, .2], [.27, .56], [.63, .86], [.88, 1.01]];
     const sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -45,8 +45,11 @@ const explore = $('[data-explore]');
 }
 const STEPS = REGIONS.length + 1;
 const stepY = (i) => explore.offsetTop + (explore.offsetHeight - innerHeight) * ((i + .5) / STEPS);
-let map = null;
-try { map = createMap($('[data-map]'), { mobile, onPick: (r) => go(stepY(REGIONS.indexOf(r) + 1)) }); } catch (e) { console.warn(e); }
+let map = null, mapTried = false;
+// build the 3D map only when the explore section gets near (keeps the first load light)
+const ensureMap = () => { if (mapTried) return map; mapTried = true;
+  try { map = createMap($('[data-map]'), { mobile, onPick: (r) => go(stepY(REGIONS.indexOf(r) + 1)) }); map.setStop(Math.max(0, cur), true); } catch (e) { console.warn(e); }
+  return map; };
 
 const weather = createWeather($('.stage', explore), { mobile });
 
@@ -134,8 +137,9 @@ ScrollTrigger.create({
   trigger: explore, start: 'top top', end: 'bottom bottom',
   onUpdate: (s) => { const i = Math.min(STEPS - 1, Math.floor(s.progress * STEPS)); if (i !== cur) { cur = i; showStep(i); } }
 });
-ScrollTrigger.create({ trigger: explore, start: 'top bottom', end: 'bottom top', onToggle: (s) => map && (s.isActive ? map.start() : map.stop()) });
-showStep(0, true); cur = 0; map && map.start();
+ScrollTrigger.create({ trigger: explore, start: 'top 250%', end: 'bottom top', onEnter: ensureMap, onEnterBack: ensureMap });
+ScrollTrigger.create({ trigger: explore, start: 'top bottom', end: 'bottom top', onToggle: (s) => { if (s.isActive) ensureMap(); map && (s.isActive ? map.start() : map.stop()); } });
+showStep(0, true); cur = 0;
 if (!reduced) gsap.from('[data-hero] > *', { y: 40, autoAlpha: 0, stagger: .1, duration: 1.1, ease: 'power3.out', delay: .2 });
 
 /* place drawer + order ahead */
@@ -210,21 +214,22 @@ if (!reduced) gsap.from('.trip h2', { y: 60, autoAlpha: 0, duration: 1.1, ease: 
 /* Kigali after dark: lit dome + counting facts */
 {
   const sec = $('[data-dome]');
-  let dome = null;
-  try { dome = createDome($('[data-dome-canvas]'), { mobile }); } catch (e) { console.warn(e); }
+  let dome = null, domeTried = false, domeP = 0;
+  const ensureDome = () => { if (domeTried) return; domeTried = true; try { dome = createDome($('[data-dome-canvas]'), { mobile }); dome.setProgress(domeP); } catch (e) { console.warn(e); } };
+  ScrollTrigger.create({ trigger: sec, start: 'top 250%', end: 'bottom top', onEnter: ensureDome, onEnterBack: ensureDome });
   const facts = $$('[data-facts] > div'), nums = $$('[data-count]');
   const sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   const lede = $('.dome-copy .lede', sec);
   const upd = (p) => {
-    dome && dome.setProgress(p);
+    domeP = p; dome && dome.setProgress(p);
     lede.style.opacity = reduced ? 0 : 1 - sm(p, .22, .3);
     facts.forEach((f, i) => { const k = reduced ? 1 : sm(p, .3 + i * .12, .38 + i * .12); f.style.opacity = k; f.style.transform = `translateY(${(1 - k) * 30}px)`;
       nums[i].textContent = fmt(+nums[i].dataset.count * (reduced ? 1 : sm(p, .3 + i * .12, .46 + i * .12))); });
   };
   upd(reduced ? 1 : 0);
   ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', scrub: reduced ? false : .5, onUpdate: (s) => upd(reduced ? 1 : s.progress) });
-  ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (s) => dome && !reduced && (s.isActive ? dome.start() : dome.stop()) });
+  ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (s) => { if (s.isActive) ensureDome(); dome && !reduced && (s.isActive ? dome.start() : dome.stop()); } });
 }
 
 /* the red line: words light up as you scroll */
