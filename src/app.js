@@ -40,7 +40,6 @@ const explore = $('[data-explore]');
     ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', scrub: .5, onUpdate: (s) => upd(s.progress) });
     ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (s) => fly && (s.isActive ? fly.start() : fly.stop()) });
     if (fly && scrollY < sec.offsetHeight) fly.start();
-    $('[data-fly-skip]').addEventListener('click', () => (lenis ? lenis.scrollTo(explore, { immediate: true }) : scrollTo(0, explore.offsetTop)));
   }
 }
 const STEPS = REGIONS.length + 1;
