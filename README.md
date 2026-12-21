@@ -7,3 +7,5 @@ A concept Visit Rwanda website by Arnan Mutajiri. Fly across Rwanda on a 3D map 
 - Borders from world-atlas (Natural Earth, public domain).
 
 Menus and prices are samples for the demo. Not affiliated with the Rwanda Development Board or any place shown.
+
+Live: https://visit-rwanda-plus.vercel.app (deployed from the `site` folder on Vercel)
