@@ -3,6 +3,7 @@ import { REGIONS, SAMPLE_MENU } from './data.js';
 import { createMap } from './map.js';
 import { createFly } from './fly.js';
 import { createWeather } from './weather.js';
+import { createDome } from './dome.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -206,4 +207,60 @@ renderTrip();
 if (!reduced) gsap.from('.trip h2', { y: 60, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.trip', start: 'top 80%' } });
 
 /* peak kit: loader, curtain jumps, section wipes, cursor, magnetic, progress ring, F for full view */
+/* Kigali after dark: lit dome + counting facts */
+{
+  const sec = $('[data-dome]');
+  let dome = null;
+  try { dome = createDome($('[data-dome-canvas]'), { mobile }); } catch (e) { console.warn(e); }
+  const facts = $$('[data-facts] > div'), nums = $$('[data-count]');
+  const sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const lede = $('.dome-copy .lede', sec);
+  const upd = (p) => {
+    dome && dome.setProgress(p);
+    lede.style.opacity = reduced ? 0 : 1 - sm(p, .22, .3);
+    facts.forEach((f, i) => { const k = reduced ? 1 : sm(p, .3 + i * .12, .38 + i * .12); f.style.opacity = k; f.style.transform = `translateY(${(1 - k) * 30}px)`;
+      nums[i].textContent = fmt(+nums[i].dataset.count * (reduced ? 1 : sm(p, .3 + i * .12, .46 + i * .12))); });
+  };
+  upd(reduced ? 1 : 0);
+  ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', scrub: reduced ? false : .5, onUpdate: (s) => upd(reduced ? 1 : s.progress) });
+  ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (s) => dome && !reduced && (s.isActive ? dome.start() : dome.stop()) });
+}
+
+/* the red line: words light up as you scroll */
+{
+  const line = $('[data-say-line]');
+  const words = line.textContent.split(' ');
+  line.textContent = '';
+  words.forEach((w) => { const s = document.createElement('span'); s.textContent = w + ' '; line.append(s); });
+  if (!reduced) gsap.fromTo($$('span', line), { opacity: .18 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '[data-say]', start: 'top 70%', end: 'bottom 60%', scrub: true } });
+}
+
+/* base camps: a fanned photo stack for each region */
+{
+  const CAMPS = {
+    kigali: ['Base camp in Kiyovu', 'Rooftop dinners, galleries and the Genocide Memorial. Most flights land here, so start or finish in the city.', 'City breaks, food, history'],
+    volcanoes: ['Base camp in Kinigi', 'The lodges sit at the foot of the volcanoes, close to the park office where gorilla treks begin at dawn.', 'Gorillas, golden monkeys, hikes'],
+    kivu: ['Base camp in Rubavu', 'A lakeside town with sandy beaches. Rest your legs after a trek, then take a boat out at sunset.', 'Beaches, boats, slow days'],
+    nyungwe: ['Base camp in Gisakura', 'Tea plantations on one side and old rainforest on the other, a short drive from the canopy walk.', 'Chimps, birds, forest trails'],
+    akagera: ['Base camp by Lake Ihema', 'Savanna, lakes and the Big Five. Sleep in a tented camp and hear the hippos at night.', 'Safari, Big Five, boat trips']
+  };
+  const host = $('[data-camps]');
+  REGIONS.forEach((r, i) => {
+    const c = CAMPS[r.id]; if (!c) return;
+    const el = document.createElement('article'); el.className = 'camp';
+    el.innerHTML = '<div class="camp-stack"></div><div class="camp-text"><p class="eyebrow"></p><h3></h3><p class="camp-line"></p><p class="camp-best"><span>Best for</span> <b></b></p><p class="camp-drive"></p></div>';
+    $('.eyebrow', el).textContent = `${String(i + 1).padStart(2, '0')} · ${r.name}`;
+    $('h3', el).textContent = c[0]; $('.camp-line', el).textContent = c[1]; $('b', el).textContent = c[2];
+    $('.camp-drive', el).textContent = r.drive ? `About ${hm(r.drive)} by road from Kigali` : 'Kigali International Airport is 20 minutes away';
+    const stack = $('.camp-stack', el);
+    r.photos.slice(0, 3).forEach((ph, k) => { const im = new Image(); im.src = `img/${ph.src}-s.webp`; im.alt = ph.alt; im.loading = 'lazy'; im.decoding = 'async'; im.className = 'cs' + k; stack.append(im); });
+    host.append(el);
+    if (!reduced) {
+      gsap.fromTo($$('img', stack), { rotate: 0, x: 0, y: 40 }, { rotate: (k) => [-7, 5, -2][k], x: (k) => [-30, 34, 0][k], y: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 50%', scrub: true } });
+      gsap.from($('.camp-text', el), { y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 75%' } });
+    }
+  });
+}
+
 initKit({ lenis: () => lenis, topLabel: 'Rwanda' });
