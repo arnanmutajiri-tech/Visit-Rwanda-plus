@@ -1,6 +1,7 @@
 import { initKit } from './kit.js';
 import { REGIONS, SAMPLE_MENU } from './data.js';
 import { createMap } from './map.js';
+import { createFly } from './fly.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,6 +18,30 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const id 
 { const nav = $('[data-nav]'); let last = 0; addEventListener('scroll', () => { const y = scrollY; nav.classList.toggle('hide', y > last && y > 300); last = y; }, { passive: true }); }
 
 const explore = $('[data-explore]');
+
+/* fly-in intro: clouds, globe, Rwanda, hills */
+{
+  const sec = $('[data-fly]');
+  if (reduced) sec.hidden = true;
+  else {
+    let fly = null;
+    try { fly = createFly($('[data-fly-canvas]'), { mobile }); } catch (e) { console.warn(e); }
+    const steps = $$('[data-fs]', sec), flash = $('[data-fly-flash]'), cue = $('.fly-cue', sec);
+    const RANGES = [[0, .2], [.27, .56], [.63, .86], [.88, 1.01]];
+    const sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const upd = (p) => {
+      fly && fly.setProgress(p);
+      steps.forEach((el, i) => { const [a, b] = RANGES[i]; const o = (i === 0 ? 1 : sm(p, a, a + .04)) * (b > 1 ? 1 : 1 - sm(p, b - .04, b));
+        el.style.opacity = o; el.style.visibility = o > .01 ? 'visible' : 'hidden'; el.style.transform = `translateY(${(1 - o) * 24}px)`; });
+      flash.style.opacity = sm(p, .95, 1); cue.style.opacity = 1 - sm(p, 0, .04);
+    };
+    upd(0);
+    ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', scrub: .5, onUpdate: (s) => upd(s.progress) });
+    ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (s) => fly && (s.isActive ? fly.start() : fly.stop()) });
+    if (fly && scrollY < sec.offsetHeight) fly.start();
+    $('[data-fly-skip]').addEventListener('click', () => (lenis ? lenis.scrollTo(explore, { immediate: true }) : scrollTo(0, explore.offsetTop)));
+  }
+}
 const STEPS = REGIONS.length + 1;
 const stepY = (i) => explore.offsetTop + (explore.offsetHeight - innerHeight) * ((i + .5) / STEPS);
 let map = null;

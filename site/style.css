@@ -150,6 +150,26 @@ h1 em,h2 em{font-style:italic;font-weight:400;color:var(--clay)}
 :root{--kit-bg:#f2ede2;--kit-ink:#18261c;--kit-accent:#e2683c;--kit-on-accent:#fff;--kit-font:var(--serif)}
 :root{--kit-bg:#f2ede2;--kit-ink:#18261c;--kit-accent:#e2683c;--kit-on-accent:#fff;--kit-font:var(--serif)}
 :root{--kit-bg:#f2ede2;--kit-ink:#18261c;--kit-accent:#e2683c;--kit-on-accent:#fff;--kit-font:var(--serif)}
+/* ===== fly-in intro ===== */
+.fly{position:relative;height:560vh;background:#07111a}
+.fly[hidden]{display:none}
+.fly-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.fly-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fly-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,10,24,.5),rgba(14,10,24,.12) 45%,transparent 70%);pointer-events:none}
+.fly-copy,.fly-skip,.fly-cue{z-index:1}.fly-flash{z-index:2}
+.fly-copy{position:absolute;left:clamp(1.2rem,6vw,6rem);right:clamp(1.2rem,6vw,6rem);bottom:clamp(5rem,16vh,9rem);display:grid;color:#fff;pointer-events:none}
+.fly-copy>*{grid-area:1/1;align-self:end;opacity:0;visibility:hidden;will-change:opacity,transform}
+.fly-copy h1,.fly-copy h2{font-size:clamp(2.6rem,6.6vw,6.2rem);line-height:.98;text-shadow:0 8px 40px rgba(20,10,0,.35)}
+.fly-copy em{color:#ffd58a}
+.fly-copy p{max-width:30rem;margin-top:1rem;font-size:1.05rem;text-shadow:0 2px 16px rgba(0,0,0,.4)}
+.fly-copy .eyebrow{color:#ffe7bd;margin-bottom:.8rem}
+.fly-skip{position:absolute;right:clamp(1.2rem,4vw,3rem);top:clamp(5.5rem,12vh,7rem);font:inherit;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:.55rem 1rem;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.fly-skip:hover{background:rgba(255,255,255,.25)}
+.fly-cue{position:absolute;right:clamp(1.2rem,4vw,3rem);bottom:2rem;display:flex;align-items:center;gap:.7rem;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#fff}
+.fly-cue span{width:1px;height:40px;background:linear-gradient(#ffd58a,transparent);animation:cue 1.8s infinite;transform-origin:top}
+.fly-flash{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.fly{display:none}}
+
 /* ===== peak kit (shared) ===== */
 .kit-loading body{overflow:hidden}
 .kit-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none}
