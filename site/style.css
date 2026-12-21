@@ -312,3 +312,4 @@ h1 em,h2 em{font-style:italic;font-weight:400;color:var(--clay)}
 .film-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.15)}
 .film-bar i{display:block;height:100%;background:var(--kit-accent);transform:scaleX(0);transform-origin:left}
 @media (prefers-reduced-motion:reduce){.sfilm{height:100vh}}
+html.kit-immersive [data-nav],html.kit-immersive .kit-top,html.kit-immersive .to-top{opacity:0!important;pointer-events:none!important;transition:opacity .4s}

@@ -1,9 +1,10 @@
-import { initKit } from './kit.js';
+import { initKit, initFullView } from './kit.js';
 import { REGIONS, SAMPLE_MENU } from './data.js';
 import { createMap } from './map.js';
 import { createFly } from './fly.js';
 import { createWeather } from './weather.js';
 import { createDome } from './dome.js';
+initFullView();
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
