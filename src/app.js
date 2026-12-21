@@ -2,6 +2,7 @@ import { initKit } from './kit.js';
 import { REGIONS, SAMPLE_MENU } from './data.js';
 import { createMap } from './map.js';
 import { createFly } from './fly.js';
+import { createWeather } from './weather.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -47,6 +48,8 @@ const stepY = (i) => explore.offsetTop + (explore.offsetHeight - innerHeight) * 
 let map = null;
 try { map = createMap($('[data-map]'), { mobile, onPick: (r) => go(stepY(REGIONS.indexOf(r) + 1)) }); } catch (e) { console.warn(e); }
 
+const weather = createWeather($('.stage', explore), { mobile });
+
 /* step buttons */
 const stepsEl = $('[data-steps]');
 ['Rwanda', ...REGIONS.map((r) => r.name)].forEach((n, i) => {
@@ -72,6 +75,7 @@ function renderPlaces() {
 $$('[data-tabs] button').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.k; $$('[data-tabs] button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); renderPlaces(); }));
 function showStep(i, instant) {
   map && map.setStop(i, instant);
+  weather.set(i ? REGIONS[i - 1].id : 'rwanda');
   $$('button', stepsEl).forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
   const hero = $('[data-hero]');
   gsap.to(hero, { autoAlpha: i ? 0 : 1, y: i ? -30 : 0, duration: instant ? 0 : .6 });

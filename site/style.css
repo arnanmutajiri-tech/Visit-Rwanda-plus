@@ -170,6 +170,12 @@ h1 em,h2 em{font-style:italic;font-weight:400;color:var(--clay)}
 .fly-flash{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.fly{display:none}}
 
+/* ===== weather per region ===== */
+@property --st-a{syntax:'<color>';inherits:true;initial-value:#f7f3ea}
+@property --st-b{syntax:'<color>';inherits:true;initial-value:#e7dfcd}
+.explore .stage{background:radial-gradient(120% 90% at 40% 40%,var(--st-a),var(--st-b));transition:--st-a 1.2s,--st-b 1.2s}
+.weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
 /* ===== peak kit (shared) ===== */
 .kit-loading body{overflow:hidden}
 .kit-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none}
