@@ -1,0 +1,135 @@
+import { REGIONS, SAMPLE_MENU } from './data.js';
+import { createMap } from './map.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+const rwf = (n) => n.toLocaleString('en-US') + ' RWF';
+const hm = (m) => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h}h${r ? ' ' + r + 'm' : ''}` : `${r}m`; };
+gsap.registerPlugin(ScrollTrigger);
+
+let lenis = null;
+if (!reduced) { lenis = new Lenis({ lerp: .09 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+const go = (y) => (lenis ? lenis.scrollTo(y, { duration: 1.3 }) : scrollTo(0, typeof y === 'number' ? y : y.offsetTop));
+$$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const id = a.getAttribute('href'); const el = id === '#top' ? 0 : $(id); if (el !== null) { e.preventDefault(); go(el); } }));
+{ const nav = $('[data-nav]'); let last = 0; addEventListener('scroll', () => { const y = scrollY; nav.classList.toggle('hide', y > last && y > 300); last = y; }, { passive: true }); }
+
+const explore = $('[data-explore]');
+const STEPS = REGIONS.length + 1;
+const stepY = (i) => explore.offsetTop + (explore.offsetHeight - innerHeight) * ((i + .5) / STEPS);
+let map = null;
+try { map = createMap($('[data-map]'), { mobile, onPick: (r) => go(stepY(REGIONS.indexOf(r) + 1)) }); } catch (e) { console.warn(e); }
+
+/* step buttons */
+const stepsEl = $('[data-steps]');
+['Rwanda', ...REGIONS.map((r) => r.name)].forEach((n, i) => {
+  const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+  b.addEventListener('click', () => go(i ? stepY(i) : explore.offsetTop)); li.append(b); stepsEl.append(li);
+});
+
+/* region panel */
+let region = null, filter = 'All';
+const panel = $('[data-panel]');
+function renderPlaces() {
+  const ul = $('[data-places]'); ul.textContent = '';
+  region.places.filter((p) => filter === 'All' || (filter === 'Stay' ? p.kind === 'Stay' : p.kind !== 'Stay')).forEach((p) => {
+    const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<span class="k"></span><span><b></b><small></small></span><span class="go">Open</span>';
+    $('.k', b).textContent = p.kind; $('.k', b).classList.add(p.kind); $('b', b).textContent = p.name; $('small', b).textContent = p.area;
+    b.addEventListener('click', () => openPlace(p, region));
+    li.append(b); ul.append(li);
+  });
+  if (!ul.children.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = 'Places to eat here are inside the lodges. Open a lodge to order dinner ahead.'; ul.append(li); }
+  if (!reduced) gsap.from(ul.children, { x: 30, autoAlpha: 0, stagger: .05, duration: .5, ease: 'power3.out' });
+}
+$$('[data-tabs] button').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.k; $$('[data-tabs] button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); renderPlaces(); }));
+function showStep(i, instant) {
+  map && map.setStop(i, instant);
+  $$('button', stepsEl).forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  const hero = $('[data-hero]');
+  gsap.to(hero, { autoAlpha: i ? 0 : 1, y: i ? -30 : 0, duration: instant ? 0 : .6 });
+  gsap.to('[data-cue]', { autoAlpha: i ? 0 : 1, duration: .4 });
+  if (!i) { gsap.to(panel, { autoAlpha: 0, x: 40, duration: instant ? 0 : .5 }); region = null; return; }
+  region = REGIONS[i - 1]; filter = 'All'; $$('[data-tabs] button').forEach((x, k) => x.setAttribute('aria-pressed', k ? 'false' : 'true'));
+  $('[data-r-kicker]').textContent = `${String(i).padStart(2, '0')} · ${region.kicker}`;
+  $('[data-r-name]').textContent = region.name; $('[data-r-line]').textContent = region.line;
+  $('[data-r-drive]').textContent = region.drive ? `About ${hm(region.drive)} by road from Kigali` : 'You land here, at Kigali International Airport';
+  renderPlaces();
+  if (instant || reduced) gsap.set(panel, { autoAlpha: 1, x: 0 });
+  else gsap.fromTo(panel, { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: .7, delay: .35, ease: 'power3.out' });
+}
+let cur = -1;
+ScrollTrigger.create({
+  trigger: explore, start: 'top top', end: 'bottom bottom',
+  onUpdate: (s) => { const i = Math.min(STEPS - 1, Math.floor(s.progress * STEPS)); if (i !== cur) { cur = i; showStep(i); } }
+});
+ScrollTrigger.create({ trigger: explore, start: 'top bottom', end: 'bottom top', onToggle: (s) => map && (s.isActive ? map.start() : map.stop()) });
+showStep(0, true); cur = 0; map && map.start();
+if (!reduced) gsap.from('[data-hero] > *', { y: 40, autoAlpha: 0, stagger: .1, duration: 1.1, ease: 'power3.out', delay: .2 });
+
+/* place drawer + order ahead */
+const drawer = $('[data-drawer]');
+let place = null, placeRegion = null; const cart = new Map();
+const today = new Date(); $('[data-d-date]').value = today.toISOString().slice(0, 10); $('[data-d-date]').min = today.toISOString().slice(0, 10);
+function openPlace(p, r) {
+  place = p; placeRegion = r; cart.clear();
+  $('[data-d-kicker]').textContent = `${p.kind} · ${p.area}, ${r.name}`;
+  $('[data-d-name]').textContent = p.name; $('[data-d-note]').textContent = p.note;
+  const link = $('[data-d-link]'); if (p.url) { link.hidden = false; link.href = p.url; } else link.hidden = true;
+  $('[data-d-menu-title]').textContent = p.kind === 'Stay' ? 'Book extras before you arrive' : 'Order ahead';
+  const ul = $('[data-d-menu]'); ul.textContent = '';
+  SAMPLE_MENU[p.kind].forEach((m) => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span><b></b><small></small></span><span class="qty"><button type="button" aria-label="Remove one">−</button><output>0</output><button type="button" aria-label="Add one">+</button></span>';
+    $('b', li).textContent = m.name; $('small', li).textContent = rwf(m.price);
+    const [minus, plus] = $$('button', li), out = $('output', li);
+    const set = (n) => { n = Math.max(0, Math.min(9, n)); n ? cart.set(m, n) : cart.delete(m); out.textContent = n; li.classList.toggle('has', n > 0); total(); };
+    minus.addEventListener('click', () => set((cart.get(m) || 0) - 1)); plus.addEventListener('click', () => set((cart.get(m) || 0) + 1));
+    ul.append(li);
+  });
+  $('[data-d-done]').hidden = true; total();
+  drawer.showModal(); lenis && lenis.stop();
+  if (!reduced) gsap.fromTo('.d-inner', { x: 60, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .5, ease: 'power3.out' });
+}
+function total() { let t = 0; cart.forEach((n, m) => (t += n * m.price)); $('[data-d-total]').textContent = rwf(t); $('[data-d-send]').disabled = t === 0; return t; }
+const close = () => { drawer.close(); };
+$('[data-d-close]').addEventListener('click', close);
+drawer.addEventListener('close', () => lenis && lenis.start());
+drawer.addEventListener('click', (e) => { if (e.target === drawer) close(); });
+
+/* trip */
+const trip = JSON.parse(sessionStorage.getItem('trip') || '[]');
+function saveTrip() { sessionStorage.setItem('trip', JSON.stringify(trip)); renderTrip(); }
+function renderTrip() {
+  const list = $('[data-trip]'); $$('.stop', list).forEach((n) => n.remove());
+  $('[data-empty]').hidden = trip.length > 0; $('[data-copy]').disabled = !trip.length; $('[data-trip-count]').textContent = trip.length;
+  const order = REGIONS.map((r) => r.id);
+  trip.slice().sort((a, b) => order.indexOf(a.region) - order.indexOf(b.region) || a.date.localeCompare(b.date)).forEach((s) => {
+    const d = document.createElement('article'); d.className = 'stop';
+    d.innerHTML = '<p class="k"></p><h3></h3><p class="items"></p><p class="when"></p><span class="code"></span><button type="button" class="rm">Remove</button>';
+    $('.k', d).textContent = `${s.regionName} · ${s.kind}`; $('h3', d).textContent = s.place;
+    $('.items', d).textContent = `${s.items.join(', ')} · ${rwf(s.total)}`;
+    $('.when', d).textContent = `${new Date(s.date + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} at ${s.time}, for ${s.people}`;
+    $('.code', d).textContent = s.code;
+    $('.rm', d).addEventListener('click', () => { trip.splice(trip.indexOf(s), 1); saveTrip(); });
+    list.append(d);
+  });
+}
+$('[data-d-send]').addEventListener('click', () => {
+  const items = []; cart.forEach((n, m) => items.push(`${n}× ${m.name}`));
+  const s = { place: place.name, kind: place.kind, region: placeRegion.id, regionName: placeRegion.name, items, total: total(),
+    date: $('[data-d-date]').value || today.toISOString().slice(0, 10), time: $('[data-d-time]').value || '19:00', people: $('[data-d-people]').value,
+    code: 'RW-' + Math.random().toString(36).slice(2, 7).toUpperCase() };
+  trip.push(s); saveTrip();
+  const done = $('[data-d-done]'); done.hidden = false;
+  done.textContent = `Added to your trip, ${s.code}. ${place.name} would see this order before you arrive.`;
+  if (!reduced) { gsap.from(done, { y: 10, autoAlpha: 0, duration: .4 }); gsap.fromTo('[data-trip-count]', { scale: 1.8 }, { scale: 1, duration: .5, ease: 'back.out(3)' }); }
+  cart.clear(); $$('[data-d-menu] li').forEach((li) => { li.classList.remove('has'); $('output', li).textContent = 0; }); total();
+});
+$('[data-copy]').addEventListener('click', async () => {
+  const text = 'My Rwanda trip\n\n' + trip.map((s) => `${s.regionName}: ${s.place} (${s.kind})\n  ${s.items.join(', ')}\n  ${s.date} ${s.time}, ${s.people} people, ${rwf(s.total)}, ref ${s.code}`).join('\n\n');
+  try { await navigator.clipboard.writeText(text); $('[data-copied]').textContent = 'Copied. Paste it into WhatsApp or an email.'; } catch { $('[data-copied]').textContent = 'Could not copy on this browser.'; }
+});
+renderTrip();
+if (!reduced) gsap.from('.trip h2', { y: 60, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.trip', start: 'top 80%' } });
