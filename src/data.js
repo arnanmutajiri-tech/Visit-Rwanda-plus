@@ -1,6 +1,6 @@
 // Regions and well-known places. Facts kept to name, area and type; menus in the order drawer are samples.
 export const REGIONS = [
-  { id: 'kigali', photos: [{ src: 'kigali-convention', ar: 1.529, alt: "Kigali Convention Centre lit up at night" }, { src: 'kigali-night', ar: 1.47, alt: "Kigali City Tower and the hills at night" }, { src: 'kigali-street', ar: 1.511, alt: "A Kigali boulevard at night, with car light trails" }], name: 'Kigali', kicker: 'The capital', lat: -1.9441, lon: 30.0619, drive: 0, color: '#e2683c',
+  { id: 'kigali', photos: [{ src: 'kigali-convention', ar: 1.9, alt: "Kigali Convention Centre lit up at night" }, { src: 'kigali-night', ar: 1.47, alt: "Kigali City Tower and the hills at night" }, { src: 'kigali-skyline', ar: 1.778, alt: "Kigali's hills lit up at night" }, { src: 'kigali-street', ar: 1.511, alt: "A Kigali boulevard at night, with car light trails" }], name: 'Kigali', kicker: 'The capital', lat: -1.9441, lon: 30.0619, drive: 0, color: '#e2683c',
     line: 'Clean streets, steep hills and the best rooftop views in East Africa.',
     places: [
       { name: 'Kigali Serena Hotel', kind: 'Stay', area: 'Kiyovu', note: 'Classic five-star in the middle of town, with a big pool and gardens.', url: 'https://www.serenahotels.com/kigali' },
@@ -22,7 +22,7 @@ export const REGIONS = [
     places: [
       { name: 'Lake Kivu Serena Hotel', kind: 'Stay', area: 'Rubavu', note: 'Right on the beach in Rubavu, with the lake at the end of the garden.', url: 'https://www.serenahotels.com/lakekivu' }
     ] },
-  { id: 'nyungwe', photos: [{ src: 'nyungwe-falls', ar: 0.7, alt: "A waterfall in the rainforest" }, { src: 'nyungwe-hills', ar: 1.477, alt: "Terraced hills on the way to the forest" }], name: 'Nyungwe', kicker: 'The south-west forest', lat: -2.47, lon: 29.20, drive: 300, color: '#2c5e3a',
+  { id: 'nyungwe', photos: [{ src: 'nyungwe-chimp', ar: 1.5, alt: "A young chimpanzee climbing a tree in the forest" }, { src: 'nyungwe-falls', ar: 0.7, alt: "A waterfall in the rainforest" }, { src: 'nyungwe-hills', ar: 1.477, alt: "Terraced hills on the way to the forest" }], name: 'Nyungwe', kicker: 'The south-west forest', lat: -2.47, lon: 29.20, drive: 300, color: '#2c5e3a',
     line: 'One of Africa\'s oldest rainforests, with a canopy walk above the trees.',
     places: [
       { name: 'One&Only Nyungwe House', kind: 'Stay', area: 'Gisakura', note: 'Rooms set in a tea plantation on the edge of the forest.' }
