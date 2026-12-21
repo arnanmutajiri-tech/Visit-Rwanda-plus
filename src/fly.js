@@ -54,30 +54,21 @@ function cloudScene() {
 }
 
 /* ---------- B: night globe in gold ---------- */
+// transparent overlay drawn on top of the real Earth: faint borders in Africa, Rwanda in gold
 function globeTexture(W, H) {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#07111a'); gr.addColorStop(.5, '#0b1a24'); gr.addColorStop(1, '#07111a');
-  g.fillStyle = gr; g.fillRect(0, 0, W, H);
   const X = (lon) => ((lon + 180) / 360) * W, Y = (lat) => ((90 - lat) / 180) * H;
   const geo = feature(countries, countries.objects.countries);
   const ring = (r) => { let prev = null, sh = 0; r.forEach(([lon, lat], i) => { if (prev !== null) { if (lon - prev > 180) sh -= 360; else if (prev - lon > 180) sh += 360; } prev = lon; i ? g.lineTo(X(lon + sh), Y(lat)) : g.moveTo(X(lon + sh), Y(lat)); }); g.closePath(); };
   const polys = (f) => f.geometry ? (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) : [];
   geo.features.forEach((f) => {
-    const africa = AFRICA.has(+f.id);
+    if (!AFRICA.has(+f.id)) return;
     g.beginPath(); polys(f).forEach((p) => p.forEach(ring));
-    g.fillStyle = africa ? '#2a2316' : '#161a18'; g.fill('evenodd');
-    g.strokeStyle = africa ? 'rgba(240,200,120,.75)' : 'rgba(200,180,140,.22)'; g.lineWidth = africa ? 1.4 : .8; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1.1; g.stroke();
   });
-  // Rwanda, from the detailed outline
   g.beginPath(); borders.rw.forEach((p) => ring(p[0]));
-  g.shadowColor = '#ffcf6a'; g.shadowBlur = 18; g.fillStyle = '#ffcf6a'; g.fill();
-  g.shadowBlur = 0; g.strokeStyle = '#fff2c8'; g.lineWidth = 1.5; g.stroke();
-  // city lights speckle on land
-  const img = g.getImageData(0, 0, W, H).data;
-  for (let i = 0; i < 9000; i++) {
-    const x = Math.random() * W | 0, y = Math.random() * H | 0, k = (y * W + x) * 4;
-    if (img[k] + img[k + 1] > 50 && img[k] < 120) { g.fillStyle = `rgba(255,${190 + Math.random() * 50 | 0},120,${.15 + Math.random() * .35})`; g.fillRect(x, y, 1.2, 1.2); }
-  }
+  g.shadowColor = '#ffcf6a'; g.shadowBlur = 16; g.fillStyle = 'rgba(255,207,106,.85)'; g.fill();
+  g.shadowBlur = 0; g.strokeStyle = '#fff2c8'; g.lineWidth = 1.6; g.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
@@ -87,27 +78,32 @@ const AFRICA = new Set([12, 24, 72, 108, 120, 140, 148, 174, 178, 180, 204, 226,
 function globeScene(mobile) {
   const scene = new THREE.Scene();
   const tex = globeTexture(mobile ? 2048 : 4096, mobile ? 1024 : 2048);
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color('#ffffff'), emissiveIntensity: .55, roughness: .85 }));
-  const spin = new THREE.Group(); spin.add(earth); scene.add(spin);
-  // atmosphere rim
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48), new THREE.ShaderMaterial({
+  const L = new THREE.TextureLoader(), load = (n, srgb) => { const t = L.load(`img/earth/${n}.webp`); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshPhongMaterial({
+    map: load('day', true), specularMap: load('spec'), normalMap: load('normal'), normalScale: new THREE.Vector2(.6, .6),
+    specular: new THREE.Color('#1c2836'), shininess: 25, emissiveMap: load('lights', true), emissive: new THREE.Color('#ffcf8a'), emissiveIntensity: .35
+  }));
+  const overlay = new THREE.Mesh(new THREE.SphereGeometry(1.003, 128, 96), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  const spin = new THREE.Group(); spin.add(earth, overlay); scene.add(spin);
+  // thin blue atmosphere, like the real thing
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.025, 64, 48), new THREE.ShaderMaterial({
     transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: 'varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'varying vec3 vN; void main(){ float i=pow(.72-dot(vN,vec3(0,0,1.)),3.); gl_FragColor=vec4(vec3(1.,.72,.38)*i*1.6,1.); }'
+    fragmentShader: 'varying vec3 vN; void main(){ float i=pow(max(0.,.62-dot(vN,vec3(0,0,1.))),2.5); gl_FragColor=vec4(vec3(.35,.62,1.)*i*1.1,1.); }'
   })));
   // stars
   const N = 2500, sp = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(30 + Math.random() * 20); sp.set([v.x, v.y, v.z], i * 3); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
   scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xfff1d6, size: .06, transparent: true, opacity: .8, depthWrite: false })));
-  const sun = new THREE.DirectionalLight(0xffe2b0, 2.2); sun.position.set(-3, 1.5, 4); scene.add(sun);
-  scene.add(new THREE.AmbientLight(0x405070, .6));
+  const sun = new THREE.DirectionalLight(0xffffff, 3.4); sun.position.set(-1.5, 1.2, 4); scene.add(sun);
+  scene.add(new THREE.AmbientLight(0x8098b8, .5));
   // Rwanda beacon
   const lat = -1.95, lon = 29.9;
   const phi = (90 - lat) * D2R, th = (lon + 180) * D2R;
   const rw = new THREE.Vector3(-Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th));
   const beacon = new THREE.Mesh(new THREE.RingGeometry(.012, .02, 48), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-  beacon.position.copy(rw).multiplyScalar(1.003); beacon.lookAt(rw.clone().multiplyScalar(2)); earth.add(beacon);
+  beacon.position.copy(rw).multiplyScalar(1.006); beacon.lookAt(rw.clone().multiplyScalar(2)); spin.add(beacon);
   // rotation that brings Rwanda to face the camera (+z)
   const face = new THREE.Quaternion().setFromUnitVectors(rw, new THREE.Vector3(0, 0, 1));
   const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), .12);
