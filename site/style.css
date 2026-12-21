@@ -240,6 +240,10 @@ h1 em,h2 em{font-style:italic;font-weight:400;color:var(--clay)}
 .fly-pin b{top:-92px;font-family:var(--serif,serif);font-size:1.5rem;letter-spacing:.02em}
 .fly-pin small{top:-62px;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#ffd58a}
 
+.dome-word{position:absolute;left:0;right:0;bottom:-.12em;z-index:1;margin:0;text-align:center;white-space:nowrap;pointer-events:none;font-family:var(--serif);font-weight:800;font-size:clamp(3.4rem,13.5vw,15rem);line-height:1;letter-spacing:-.03em;text-transform:uppercase;
+  color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.22);
+  background:linear-gradient(90deg,#20a0de 0 50%,#fad201 50% 75%,#20603d 75%) no-repeat;background-size:var(--fill,0%) 100%;-webkit-background-clip:text;background-clip:text;opacity:.9}
+
 /* ===== peak kit (shared) ===== */
 .kit-loading body{overflow:hidden}
 .kit-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none}

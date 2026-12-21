@@ -221,9 +221,10 @@ if (!reduced) gsap.from('.trip h2', { y: 60, autoAlpha: 0, duration: 1.1, ease: 
   const facts = $$('[data-facts] > div'), nums = $$('[data-count]');
   const sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
-  const lede = $('.dome-copy .lede', sec);
+  const lede = $('.dome-copy .lede', sec), word = $('[data-dome-word]', sec);
   const upd = (p) => {
     domeP = p; dome && dome.setProgress(p);
+    word.style.setProperty('--fill', (reduced ? 100 : Math.min(100, Math.max(0, (p - .04) / .24 * 100))) + '%'); word.style.opacity = reduced ? .25 : .9 - .75 * sm(p, .28, .36);
     lede.style.opacity = reduced ? 0 : 1 - sm(p, .22, .3);
     facts.forEach((f, i) => { const k = reduced ? 1 : sm(p, .3 + i * .12, .38 + i * .12); f.style.opacity = k; f.style.transform = `translateY(${(1 - k) * 30}px)`;
       nums[i].textContent = fmt(+nums[i].dataset.count * (reduced ? 1 : sm(p, .3 + i * .12, .46 + i * .12))); });
