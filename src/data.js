@@ -1,6 +1,6 @@
 // Regions and well-known places. Facts kept to name, area and type; menus in the order drawer are samples.
 export const REGIONS = [
-  { id: 'kigali', photos: [{ src: 'kigali-convention', ar: 1.9, alt: "Kigali Convention Centre lit up at night" }, { src: 'kigali-night', ar: 1.47, alt: "Kigali City Tower and the hills at night" }, { src: 'kigali-skyline', ar: 1.778, alt: "Kigali's hills lit up at night" }, { src: 'kigali-street', ar: 1.511, alt: "A Kigali boulevard at night, with car light trails" }], name: 'Kigali', kicker: 'The capital', lat: -1.9441, lon: 30.0619, drive: 0, color: '#e2683c',
+  { id: 'kigali', photos: [{ src: 'kigali-convention', ar: 1.9, alt: "Kigali Convention Centre lit up at night" }, { src: 'kigali-night', ar: 1.778, alt: "Kigali at night from a hillside, the Convention Centre dome lit in colour" }, { src: 'kigali-skyline', ar: 1.778, alt: "Kigali's hills lit up at night" }, { src: 'kigali-street', ar: 1.778, alt: "A tree-lined Kigali boulevard by day, with motorbike taxis" }], name: 'Kigali', kicker: 'The capital', lat: -1.9441, lon: 30.0619, drive: 0, color: '#e2683c',
     line: 'Clean streets, steep hills and the best rooftop views in East Africa.',
     places: [
       { name: 'Kigali Serena Hotel', kind: 'Stay', area: 'Kiyovu', note: 'Classic five-star in the middle of town, with a big pool and gardens.', url: 'https://www.serenahotels.com/kigali' },
@@ -26,7 +26,7 @@ export const REGIONS = [
       { name: 'Five Volcanoes Boutique Hotel', kind: 'Stay', area: 'Kinigi', note: 'Rwandan-owned hotel on the road to the gorilla treks.' },
       { name: 'Villa Gorilla', kind: 'Stay', area: 'Kinigi', note: 'Rwandan-owned boutique hotel with local design, near the park office.' }
     ] },
-  { id: 'kivu', photos: [{ src: 'kivu-shore', ar: 1.551, alt: "Lake Kivu seen from the banana-covered hills" }, { src: 'kivu-canoe', ar: 1.553, alt: "A fisherman paddling a wooden canoe" }, { src: 'kivu-point', ar: 1.9, alt: "A green point running out into the lake" }], name: 'Lake Kivu', kicker: 'Rubavu, the west', lat: -1.70, lon: 29.26, drive: 210, color: '#2f6fa3',
+  { id: 'kivu', photos: [{ src: 'kivu-shore', ar: 1.778, alt: "Wooden fishing boats on the Lake Kivu shore at sunset" }, { src: 'kivu-canoe', ar: 1.553, alt: "A fisherman paddling a wooden canoe" }, { src: 'kivu-point', ar: 1.9, alt: "A green point running out into the lake" }], name: 'Lake Kivu', kicker: 'Rubavu, the west', lat: -1.70, lon: 29.26, drive: 210, color: '#2f6fa3',
     line: 'Sandy beaches, sunsets over the water and fishermen singing at night.',
     places: [
       { name: 'Lake Kivu Serena Hotel', kind: 'Stay', area: 'Rubavu', note: 'Right on the beach in Rubavu, with the lake at the end of the garden.', url: 'https://www.serenahotels.com/lakekivu' }
@@ -37,7 +37,7 @@ export const REGIONS = [
       { name: 'One&Only Nyungwe House', kind: 'Stay', area: 'Gisakura', note: 'Rooms set in a tea plantation on the edge of the forest.' },
       { name: 'Nyungwe Top View Hill Hotel', kind: 'Stay', area: 'Gisakura', note: 'Hilltop rooms looking over the forest, close to the park.' }
     ] },
-  { id: 'akagera', photos: [{ src: 'akagera-elephant', ar: 1.778, alt: "An elephant at the water's edge" }, { src: 'akagera-giraffe', ar: 1.778, alt: "A giraffe on the savannah" }, { src: 'akagera-herd', ar: 1.644, alt: "A herd of elephants drinking" }, { src: 'akagera-hippo', ar: 1.517, alt: "A hippo grazing with an egret on its back" }], name: 'Akagera', kicker: 'The eastern savannah', lat: -1.87, lon: 30.71, drive: 150, color: '#c98a2b',
+  { id: 'akagera', photos: [{ src: 'akagera-elephant', ar: 1.778, alt: "An elephant at the water's edge" }, { src: 'akagera-giraffe', ar: 1.778, alt: "A giraffe on the savannah" }, { src: 'akagera-herd', ar: 1.778, alt: "Zebra and impala grazing on the Akagera savannah" }, { src: 'akagera-hippo', ar: 1.778, alt: "Hippos in an Akagera lake at golden hour" }], name: 'Akagera', kicker: 'The eastern savannah', lat: -1.87, lon: 30.71, drive: 150, color: '#c98a2b',
     line: 'Lions, elephants and rhinos, all in one day from Kigali.',
     places: [
       { name: 'Magashi Camp', kind: 'Stay', area: 'Northern Akagera', note: 'Tented camp on the shore of Lake Rwanyakazinga.' },
