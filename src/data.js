@@ -16,7 +16,7 @@ export const REGIONS = [
       { name: 'The Hut', kind: 'Eat', area: 'Kigali', note: 'Comfort food and steaks in a boutique hotel garden.' },
       { name: 'Kurry Kingdom', kind: 'Eat', area: 'Kigali', note: 'Curries, tandoori and biryani.' }
     ] },
-  { id: 'volcanoes', photos: [{ src: 'volcanoes-gorillas', ar: 1.778, alt: "A family of mountain gorillas in the forest" }, { src: 'volcanoes-lakes', ar: 1.9, alt: "A lake between steep green hills in the north" }], name: 'Volcanoes', kicker: 'Musanze, the north-west', lat: -1.43, lon: 29.59, drive: 150, color: '#3f7d4e',
+  { id: 'volcanoes', photos: [{ src: 'volcanoes-gorillas', ar: 1.778, alt: "A family of mountain gorillas in the forest" }, { src: 'volcanoes-lakes', ar: 1.791, alt: "The twin lakes Burera and Ruhondo below the Virunga volcanoes" }], name: 'Volcanoes', kicker: 'Musanze, the north-west', lat: -1.43, lon: 29.59, drive: 150, color: '#3f7d4e',
     line: 'Five volcanoes, bamboo forest and mountain gorillas.',
     places: [
       { name: 'Bisate Lodge', kind: 'Stay', area: 'Kinigi', note: 'Forest villas on the side of an old volcano cone, facing Bisoke and Karisimbi.' },
@@ -26,7 +26,7 @@ export const REGIONS = [
       { name: 'Five Volcanoes Boutique Hotel', kind: 'Stay', area: 'Kinigi', note: 'Rwandan-owned hotel on the road to the gorilla treks.' },
       { name: 'Villa Gorilla', kind: 'Stay', area: 'Kinigi', note: 'Rwandan-owned boutique hotel with local design, near the park office.' }
     ] },
-  { id: 'kivu', photos: [{ src: 'kivu-shore', ar: 1.778, alt: "Wooden fishing boats on the Lake Kivu shore at sunset" }, { src: 'kivu-canoe', ar: 1.553, alt: "A fisherman paddling a wooden canoe" }, { src: 'kivu-point', ar: 1.9, alt: "A green point running out into the lake" }], name: 'Lake Kivu', kicker: 'Rubavu, the west', lat: -1.70, lon: 29.26, drive: 210, color: '#2f6fa3',
+  { id: 'kivu', photos: [{ src: 'kivu-shore', ar: 1.778, alt: "Wooden fishing boats on the Lake Kivu shore at sunset" }, { src: 'kivu-canoe', ar: 1.553, alt: "A fisherman paddling a wooden canoe" }, { src: 'kivu-point', ar: 1.791, alt: "A green peninsula running out into Lake Kivu" }], name: 'Lake Kivu', kicker: 'Rubavu, the west', lat: -1.70, lon: 29.26, drive: 210, color: '#2f6fa3',
     line: 'Sandy beaches, sunsets over the water and fishermen singing at night.',
     places: [
       { name: 'Lake Kivu Serena Hotel', kind: 'Stay', area: 'Rubavu', note: 'Right on the beach in Rubavu, with the lake at the end of the garden.', url: 'https://www.serenahotels.com/lakekivu' }
