@@ -4,7 +4,7 @@
      picture is downloaded again and an unchanged one never is.
    - Films, comics and other big files: saved once the visitor has opened them. */
 var NAME = 'arnan';
-var VERSION = '4afcb993cc';
+var VERSION = '1d89159043';
 var CLEAN = true;
 var OLD = ['ag-core-', 'ag-comics-', 'f1-core-', 'f1-video-'];
 // path: [fingerprint, group]  c = pages, code, fonts  p = pictures  d = documents  x = big files
@@ -24,6 +24,10 @@ var FILES = {
 "img/akagera-herd.webp": ["60010baeb8","p"],
 "img/akagera-hippo-s.webp": ["835a2c1bde","p"],
 "img/akagera-hippo.webp": ["8f557c079e","p"],
+"img/app/apple-touch-icon.png": ["f2525a19de","p"],
+"img/app/icon-192.png": ["fbc4b511d8","p"],
+"img/app/icon-512.png": ["a22b48bbc3","p"],
+"img/app/icon-maskable-512.png": ["52e2c9882c","p"],
 "img/earth/day.webp": ["a1bd37ffa4","p"],
 "img/earth/lights.webp": ["e8776b71d7","p"],
 "img/earth/normal.webp": ["b2c13eea5d","p"],
@@ -76,10 +80,11 @@ var FILES = {
 "img/volcanoes-lakes-hd.webp": ["bfa86d9ff0","p"],
 "img/volcanoes-lakes-s.webp": ["690c814d0b","p"],
 "img/volcanoes-lakes.webp": ["49133d8879","p"],
-"index.html": ["9e55c68de1","c"],
-"js/app.js": ["e90c540531","c"],
+"index.html": ["5d68865fa9","c"],
+"js/app.js": ["485e514792","c"],
 "js/pwa.js": ["64fbb67f6d","c"],
-"style.css": ["2f02b282da","c"],
+"manifest.webmanifest": ["e193e35db5","c"],
+"style.css": ["f676c0feac","c"],
 "vendor/ScrollTrigger.min.js": ["b5bb360661","c"],
 "vendor/gsap.min.js": ["3d1bea374a","c"],
 "vendor/lenis.min.js": ["68d061916e","c"]

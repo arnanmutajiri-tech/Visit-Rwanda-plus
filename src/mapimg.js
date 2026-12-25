@@ -26,17 +26,21 @@ export function createMap(canvas, { mobile, onPick }) {
     const narrow = innerWidth < 820;
     let g;
     if (i === 0) g = { fx: .5, fy: .5, z: 0 };
-    else { const [u, v] = AT[REGIONS[i - 1].id] || [.5, .5]; g = narrow ? place(u, v, .5, .62, 1.1) : place(u, v, .36, .5, 1); }
+    else { const [u, v] = AT[REGIONS[i - 1].id] || [.5, .5]; g = narrow ? place(u, v, .42, .74, 1.1) : place(u, v, .36, .5, 1); }
     Object.assign(goal, g);
     pins.forEach((p, k) => p.b.classList.toggle('on', k === i - 1));
     stage.classList.toggle('map-over', i === 0);
     if (instant) { Object.assign(cam, g); tick(true); }
   }
+  // phones: a name tag never sits on top of the opening text
+  const hero = stage.querySelector('[data-hero]'); let narrow = false, textEnd = 0;
+  const measure = () => { narrow = innerWidth <= 820; textEnd = hero ? hero.offsetTop + hero.offsetHeight + 16 : 0; };
+  measure(); addEventListener('resize', measure);
   let raf = 0, running = false;
   function tick(once) {
     cam.fx += (goal.fx - cam.fx) * spring; cam.fy += (goal.fy - cam.fy) * spring; cam.z += (goal.z - cam.z) * spring;
     view.setCamera(cam.fx, cam.fy, cam.z);
-    pins.forEach((p) => { const [x, y] = view.project(p.at[0], p.at[1]); p.b.style.transform = `translate(${x}px,${y}px)`; });
+    pins.forEach((p) => { const [x, y] = view.project(p.at[0], p.at[1]); p.b.style.transform = `translate(${x}px,${y}px)`; if (narrow) p.b.classList.toggle('under', y < textEnd || x < 0 || x > innerWidth - 60); });
     if (!once && running) raf = requestAnimationFrame(() => tick());
   }
   return {

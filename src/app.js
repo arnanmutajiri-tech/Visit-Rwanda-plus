@@ -37,7 +37,7 @@ const explore = $('[data-explore]');
     const upd = (p) => {
       fly && fly.setProgress(p, .32);
       if (fly && pin) { const k = (p - .25) / .25, on = k > 0 && k < 1 ? sm(k, .3, .55) * (1 - sm(k, .62, .72)) : 0;
-        pin.style.opacity = on; if (on > 0) { const [x, y] = fly.project(.568, .44); pin.style.transform = `translate(${x}px,${y}px)`; } }
+        pin.style.opacity = on; if (on > 0) { const [x, y] = fly.project(.568, .44); pin.style.transform = `translate(${x}px,${y}px)`; const flip = innerWidth < 820 && x > innerWidth - 130; $$('b, small', pin).forEach((n) => n.classList.toggle('flip', flip)); } }
       steps.forEach((el, i) => { const [a, b] = RANGES[i]; const o = (i === 0 ? 1 : sm(p, a, a + .04)) * (b > 1 ? 1 : 1 - sm(p, b - .04, b));
         el.style.opacity = o; el.style.visibility = o > .01 ? 'visible' : 'hidden'; el.style.transform = `translateY(${(1 - o) * 24}px)`; });
       flash.style.opacity = sm(p, .95, 1); cue.style.opacity = 1 - sm(p, 0, .04);
@@ -85,6 +85,9 @@ function showStep(i, instant) {
   map && map.setStop(i, instant);
   weather.set(i ? REGIONS[i - 1].id : 'rwanda');
   $$('button', stepsEl).forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  // on a phone the region buttons sit in a row above the map: show them once a region is open, with the current one in view
+  stepsEl.classList.toggle('on', i > 0);
+  if (mobile) { const b = $$('button', stepsEl)[i]; stepsEl.scrollTo({ left: b.offsetLeft - (stepsEl.clientWidth - b.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' }); }
   const hero = $('[data-hero]');
   gsap.to(hero, { autoAlpha: i ? 0 : 1, y: i ? -30 : 0, duration: instant ? 0 : .6 });
   gsap.to('[data-cue]', { autoAlpha: i ? 0 : 1, duration: .4 });
@@ -276,4 +279,4 @@ if (!reduced) gsap.from('.trip h2', { y: 60, autoAlpha: 0, duration: 1.1, ease: 
   });
 }
 
-initKit({ lenis: () => lenis, topLabel: 'Rwanda' });
+initKit({ lenis: () => lenis, topLabel: 'Rwanda', menuExtra: [['#contact', 'Contact']] });
