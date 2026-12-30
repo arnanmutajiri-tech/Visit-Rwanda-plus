@@ -4,7 +4,7 @@
      picture is downloaded again and an unchanged one never is.
    - Films, comics and other big files: saved once the visitor has opened them. */
 var NAME = 'arnan';
-var VERSION = '1d89159043';
+var VERSION = 'fa5a098db5';
 var CLEAN = true;
 var OLD = ['ag-core-', 'ag-comics-', 'f1-core-', 'f1-video-'];
 // path: [fingerprint, group]  c = pages, code, fonts  p = pictures  d = documents  x = big files
@@ -80,14 +80,16 @@ var FILES = {
 "img/volcanoes-lakes-hd.webp": ["bfa86d9ff0","p"],
 "img/volcanoes-lakes-s.webp": ["690c814d0b","p"],
 "img/volcanoes-lakes.webp": ["49133d8879","p"],
-"index.html": ["5d68865fa9","c"],
-"js/app.js": ["485e514792","c"],
+"index.html": ["e39acbe557","c"],
+"js/app.js": ["7ae8282239","c"],
 "js/pwa.js": ["64fbb67f6d","c"],
+"js/tv.css": ["2d794c6505","c"],
+"js/tv.js": ["c7e6010a54","c"],
 "manifest.webmanifest": ["e193e35db5","c"],
 "style.css": ["f676c0feac","c"],
 "vendor/ScrollTrigger.min.js": ["b5bb360661","c"],
 "vendor/gsap.min.js": ["3d1bea374a","c"],
-"vendor/lenis.min.js": ["68d061916e","c"]
+"vendor/lenis.min.js": ["b295e358fb","c"]
 };
 
 var STORE = NAME + '-offline';
