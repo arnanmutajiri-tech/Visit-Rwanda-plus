@@ -4,7 +4,7 @@
      picture is downloaded again and an unchanged one never is.
    - Films, comics and other big files: saved once the visitor has opened them. */
 var NAME = 'arnan';
-var VERSION = '6384daf6e2';
+var VERSION = '61f2ea0b49';
 var CLEAN = true;
 var OLD = ['ag-core-', 'ag-comics-', 'f1-core-', 'f1-video-'];
 // path: [fingerprint, group]  c = pages, code, fonts  p = pictures  d = documents  x = big files
@@ -36,21 +36,27 @@ var FILES = {
 "img/food.webp": ["699693d129","p"],
 "img/hd/vr-clouds-depth.png": ["e4433bd4d7","p"],
 "img/hd/vr-clouds-m.webp": ["62eeacae56","p"],
+"img/hd/vr-clouds-t.webp": ["d7dd25844c","p"],
 "img/hd/vr-clouds.webp": ["3944337651","p"],
 "img/hd/vr-dome-night-depth.png": ["dda494bd62","p"],
 "img/hd/vr-dome-night-m.webp": ["0cb261578c","p"],
+"img/hd/vr-dome-night-t.webp": ["fbc6474cbc","p"],
 "img/hd/vr-dome-night.webp": ["6cd09a6dde","p"],
 "img/hd/vr-earth-depth.png": ["525a5965e9","p"],
 "img/hd/vr-earth-m.webp": ["d231c414bc","p"],
+"img/hd/vr-earth-t.webp": ["76b168cfd0","p"],
 "img/hd/vr-earth.webp": ["42b79d76bd","p"],
 "img/hd/vr-map-depth.png": ["884728fbbe","p"],
 "img/hd/vr-map-m.webp": ["3d861e9159","p"],
+"img/hd/vr-map-t.webp": ["166d6abebf","p"],
 "img/hd/vr-map.webp": ["7ba4438b2d","p"],
 "img/hd/vr-space-depth.png": ["9a7a82c4e2","p"],
 "img/hd/vr-space-m.webp": ["17613c66e5","p"],
+"img/hd/vr-space-t.webp": ["8b900916f6","p"],
 "img/hd/vr-space.webp": ["d2c81b8f20","p"],
 "img/hd/vr-volcanoes-depth.png": ["deb6087f3d","p"],
 "img/hd/vr-volcanoes-m.webp": ["b0abb93f96","p"],
+"img/hd/vr-volcanoes-t.webp": ["0b4cf218cb","p"],
 "img/hd/vr-volcanoes.webp": ["02f4170750","p"],
 "img/kigali-convention-s.webp": ["4bb9a1cc8c","p"],
 "img/kigali-convention.webp": ["a9b7c5db1c","p"],
@@ -80,11 +86,11 @@ var FILES = {
 "img/volcanoes-lakes-hd.webp": ["bfa86d9ff0","p"],
 "img/volcanoes-lakes-s.webp": ["690c814d0b","p"],
 "img/volcanoes-lakes.webp": ["49133d8879","p"],
-"index.html": ["8f256afa4c","c"],
-"js/app.js": ["7ae8282239","c"],
-"js/pwa.js": ["64fbb67f6d","c"],
-"js/tv.css": ["2d794c6505","c"],
-"js/tv.js": ["f8b40b9941","c"],
+"index.html": ["c6a288dec4","c"],
+"js/app.js": ["6acc1c8c81","c"],
+"js/pwa.js": ["01c212de24","c"],
+"js/tv.css": ["30c627b0e7","c"],
+"js/tv.js": ["9a441328f5","c"],
 "manifest.webmanifest": ["e193e35db5","c"],
 "style.css": ["f676c0feac","c"],
 "vendor/ScrollTrigger.min.js": ["b5bb360661","c"],
@@ -140,10 +146,12 @@ function saveAll(list) {
 }
 function group(g) { return Object.keys(FILES).filter(function (p) { return FILES[p][1] === g; }); }
 
-// Phone and computer versions of one picture or film: name-m, name-s and name.
+// Phone, TV and computer versions of one picture or film: name-m or name-s, name-t and name. small: true, false or 'tv'.
 function forScreen(list, small) {
   return list.filter(function (p) {
-    var m = /^(.*?)(-m)?(\.\w+)$/.exec(p);
+    var m = /^(.*?)(-m|-t)?(\.\w+)$/.exec(p);
+    if (m[2] === '-t' && (FILES[m[1] + m[3]] || FILES[m[1] + '-m' + m[3]])) return small === 'tv';
+    if (small === 'tv' && FILES[m[1] + '-t' + m[3]]) return false;
     if (m[2]) return small || !FILES[m[1] + m[3]];
     return !small || !(FILES[m[1] + '-m' + m[3]] || FILES[m[1] + '-s' + m[3]]);
   });
@@ -223,8 +231,8 @@ function fresh(req, p, page) {
 // A picture that was never saved: another size of it, or an empty one instead of a broken icon.
 function standIn(p, req) {
   if (req.destination !== 'image') return Response.error();
-  var m = /^(.*?)(-m|-s|-hd)?(\.\w+)$/.exec(p || ''), tries = [];
-  if (m) ['', '-hd', '-m', '-s'].forEach(function (s) { var q = m[1] + s + m[3]; if (q !== p && FILES[q]) tries.push(q); });
+  var m = /^(.*?)(-m|-s|-t|-hd)?(\.\w+)$/.exec(p || ''), tries = [];
+  if (m) ['', '-hd', '-t', '-m', '-s'].forEach(function (s) { var q = m[1] + s + m[3]; if (q !== p && FILES[q]) tries.push(q); });
   return tries.reduce(function (w, q) { return w.then(function (hit) { return hit || saved(q); }); }, Promise.resolve())
     .then(function (hit) {
       return hit || new Response('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"/>', { headers: { 'Content-Type': 'image/svg+xml' } });

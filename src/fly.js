@@ -174,7 +174,7 @@ export function createFly(canvas, { mobile, pin, photos }) {
   const photoImgs = photos ? [...photos.querySelectorAll('img')] : [];
   const pv = new THREE.Vector3();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.3 : 1.75));
+  const sharp = () => renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.3 : 1.75)); sharp(); addEventListener('tvslow', sharp);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.autoClear = false;
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);

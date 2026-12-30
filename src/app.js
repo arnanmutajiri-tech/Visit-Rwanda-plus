@@ -127,7 +127,7 @@ function showPhotos(r) {
   REGIONS.forEach((r) => r.photos.forEach((ph) => {
     const f = document.createElement('figure'); f.className = 'shot';
     f.innerHTML = '<img loading="lazy" decoding="async"><figcaption><b></b><span></span></figcaption>';
-    const img = $('img', f); img.src = `img/${ph.src}${mobile ? '-s' : ''}.webp`; img.alt = ph.alt;
+    const img = $('img', f); img.src = `img/${ph.src}${mobile && !window.tvRatio ? '-s' : ''}.webp`; img.alt = ph.alt;
     $('b', f).textContent = r.name; $('span', f).textContent = ph.alt;
     f.style.setProperty('--ar', ph.ar);
     track.append(f);

@@ -6,7 +6,7 @@ const COLORS = ['#00a1de', '#fad201', '#20b15a', '#ffffff'].map((c) => new THREE
 
 export function createDome(canvas, { mobile }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.4 : 1.8));
+  const sharp = () => renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.4 : 1.8)); sharp(); addEventListener('tvslow', sharp);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#050913'); scene.fog = new THREE.Fog('#050913', 18, 60);
